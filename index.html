@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CONTROLE DE ABONOS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== DADOS DOS ABONOS ==========================================================
+     Para atualizar manualmente: substitua o conteúdo entre as tags <script> abaixo.
+     Formato de cada registro (array, nesta ordem):
+     [ MATRICULA, NOME, FUNCAO, SOLICITANTE, SETOR, DATA(AAAA-MM-DD), MOTIVO, JUSTIFICATIVA ]
+     "atualizado" = data da última atualização (AAAA-MM-DD).
+================================================================================= -->
+<script id="abonos-data" type="application/json">
+{"atualizado":"2026-08-27","registros":[
+["000302","DARLEM FABIANA MARIA DA SILVA RODRIGUES DA ROCHA","ASSISTENTE TECNICO DE PLANEJAMENTO","EDER MARCIO GONCALVES DOS SANTOS","GERÊNCIA DE PLANEJAMENTO","2026-07-31","SERVIÇO EXTERNO","HOME OFFICE"],
+["000124","DAVID MASSAFRA","TECNICO SEGURANCA DO TRABALHO SENIOR","RICARDO MARIO GARCIA DE CARVALHO","GERÊNCIA DE SMS","2026-08-19","ASSUNTO PESSOAL","COLAÇÃO DE GRAU"],
+["000124","DAVID MASSAFRA","TECNICO SEGURANCA DO TRABALHO SENIOR","RICARDO MARIO GARCIA DE CARVALHO","GERÊNCIA DE SMS","2026-08-20","ASSUNTO PESSOAL","COLAÇÃO DE GRAU"],
+["000469","RAFAEL DA SILVA NASCIMENTO","APONTADOR","EDER MARCIO GONCALVES DOS SANTOS","GERÊNCIA DE PLANEJAMENTO","2026-08-12","ASSUNTO PESSOAL","ACOMPANHAMENTO MEDICO FAMILIAR"],
+["000259","MANOEL MACHADO PIRES","ALMOXARIFE","ANTONIO RENATO DE OLIVEIRA","GERÊNCIA DE PLANEJAMENTO","2026-08-11","ASSUNTO PESSOAL","IDA AO BANCO"],
+["000469","RAFAEL DA SILVA NASCIMENTO","APONTADOR","EDER MARCIO GONCALVES DOS SANTOS","GERÊNCIA DE PLANEJAMENTO","2026-08-13","ASSUNTO PESSOAL","ACOMPANHAMENTO MEDICO FAMILIAR"],
+["000518","MATHEUS DOS SANTOS DA SILVA CALVAR","AJUDANTE MECANICA","RENALDO CARLOS DE OLIVEIRA","GERÊNCIA DE CONSTRUÇÃO E MONTAGEM","2026-08-22","ASSUNTO PESSOAL","CONDIÇÃO PSICOLOGICA"],
+["000310","EVANDRO DOS SANTOS FERNANDES","MONTADOR DE ANDAIMES","RENALDO CARLOS DE OLIVEIRA","GERÊNCIA DE CONSTRUÇÃO E MONTAGEM","2026-07-28","ASSUNTO PESSOAL","ACOMPANHAMENTO MEDICO FAMILIAR"],
+["000159","MARCELA COSTA FIGUEIREDO","ENFERMEIRO DO TRABALHO","RICARDO MARIO GARCIA DE CARVALHO","GERÊNCIA DE SMS","2026-08-18","SERVIÇO EXTERNO","COZINHA VF DUQUE DE CAXIAS"],
+["000045","MAYKOWEY SOUZA MARQUES","ELETRICISTA MANUTENCAO","ANTONIO RENATO DE OLIVEIRA","GERÊNCIA DE CONSTRUÇÃO E MONTAGEM","2026-08-03","ASSUNTO PESSOAL","SEM ATESTADO/ANTES DE INTERNAÇÃO"],
+["000045","MAYKOWEY SOUZA MARQUES","ELETRICISTA MANUTENCAO","ANTONIO RENATO DE OLIVEIRA","GERÊNCIA DE CONSTRUÇÃO E MONTAGEM","2026-08-04","ASSUNTO PESSOAL","SEM ATESTADO/ANTES DE INTERNAÇÃO"],
+["000564","GILSON COSTA SANTOS","TECNICO SEGURANCA DO TRABALHO SENIOR","RICARDO MARIO GARCIA DE CARVALHO","GERÊNCIA DE SMS","2026-07-30","SERVIÇO EXTERNO","ATIVIDADE NO ENTERPRISE"],
+["000432","JADER VIEIRA BRITO","ANALISTA DE COMISSIONAMENTO","MARCO ANDRE SANTOS DA COSTA","GERÊNCIA DE COMISSIONAMENTO","2026-07-15","ASSUNTO PESSOAL","SEM JUSTIFICATIVA"],
+["000042","GILSON TAVARES DA ROCHA","ENCANADOR INDUSTRIAL","LEONARDO CABRAL ROSA","GERÊNCIA DE CONSTRUÇÃO E MONTAGEM","2026-08-18","ASSUNTO PESSOAL","ACOMPANHAMENTO MEDICO FAMILIAR"],
+["000042","GILSON TAVARES DA ROCHA","ENCANADOR INDUSTRIAL","LEONARDO CABRAL ROSA","GERÊNCIA DE CONSTRUÇÃO E MONTAGEM","2026-08-19","ASSUNTO PESSOAL","ACOMPANHAMENTO MEDICO FAMILIAR"],
+["000042","GILSON TAVARES DA ROCHA","ENCANADOR INDUSTRIAL","LEONARDO CABRAL ROSA","GERÊNCIA DE CONSTRUÇÃO E MONTAGEM","2026-08-20","ASSUNTO PESSOAL","ACOMPANHAMENTO MEDICO FAMILIAR"]
+]}
+</script>
+
+<header>
+  <div class="head-inner">
+    <div class="eyebrow">Recursos Humanos &middot; Controle de Abonos</div>
+    <h1>Controle de Abonos</h1>
+    <p>Apuração por competência — período de <strong>21 a 20</strong> de cada mês.</p>
+    <div class="comp-row">
+      <div class="field">
+        <label for="comp">Competência</label>
+        <select id="comp"></select>
+      </div>
+      <div class="scope-note" id="scopeNote"></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="kpis" id="kpis"></div>
+
+  <details class="updater" id="updater" hidden>
+    <summary>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+      Atualizar dados
+      <span class="meta" id="updMeta"></span>
+    </summary>
+    <div class="body">
+      <p class="lead"><strong>Área do proprietário.</strong> Cole as linhas copiadas da planilha (com ou sem o cabeçalho). As colunas devem estar nesta ordem:</p>
+      <div class="cols">MATRICULA · NOME · FUNÇÃO · SOLICITANTE DO ABONO · SETOR · DATA · MOTIVO ABONO · JUSTIFICATIVA</div>
+      <div class="modes">
+        <label><input type="radio" name="umode" value="replace" checked> Substituir toda a base</label>
+        <label><input type="radio" name="umode" value="append"> Adicionar aos dados atuais</label>
+      </div>
+      <textarea id="upaste" placeholder="Cole aqui as linhas copiadas do Excel…" spellcheck="false"></textarea>
+      <div class="ubtns">
+        <button class="act ghost" id="ubtnPreview" type="button">Pré-visualizar</button>
+        <button class="act" id="ubtnSave" type="button" disabled>Gerar dados atualizados</button>
+      </div>
+      <div class="ufeedback" id="ufb"></div>
+    </div>
+  </details>
+
+  <div class="filters" id="filters"></div>
+
+  <div class="grid">
+    <section class="card full" id="card-det">
+      <h2>Detalhamento <span class="tag" id="detTag"></span></h2>
+      <div class="hint">Registros que compõem os números abaixo.</div>
+      <div class="tscroll">
+        <table>
+          <thead><tr><th>Data</th><th>Dia</th><th>Matrícula</th><th>Nome</th><th>Função</th><th>Setor</th><th>Solicitante</th><th>Motivo</th><th>Justificativa</th></tr></thead>
+          <tbody id="tbodyDet"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="card-setor">
+      <h2>Abonos por setor <span class="tag">volume</span></h2>
+      <div class="hint">Onde os abonos se concentram.</div>
+      <div class="bars" id="barsSetor"></div>
+    </section>
+    <section class="card" id="card-gestor">
+      <h2>Abonos por solicitante <span class="tag">gestor</span></h2>
+      <div class="hint">Quem autorizou / pediu o abono.</div>
+      <div class="bars" id="barsGestor"></div>
+    </section>
+
+    <section class="card full" id="card-rein">
+      <h2>Reincidência por funcionário <span class="tag" id="reinTag"></span></h2>
+      <div class="hint">Funcionários ordenados por nº de abonos na competência selecionada.</div>
+      <div class="tscroll">
+        <table>
+          <thead><tr><th>Matrícula</th><th>Nome</th><th>Setor</th><th class="num">Abonos</th><th>Situação</th></tr></thead>
+          <tbody id="tbodyRein"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="card-motivo">
+      <h2>Motivo do abono <span class="tag">distribuição</span></h2>
+      <div class="hint">Serviço externo x assunto pessoal.</div>
+      <div class="donut-wrap">
+        <svg class="donut" id="donut" viewBox="0 0 42 42" aria-hidden="true"></svg>
+        <div class="legend" id="legendMotivo"></div>
+      </div>
+    </section>
+    <section class="card" id="card-just">
+      <h2>Justificativas mais frequentes <span class="tag">top</span></h2>
+      <div class="hint">Texto informado no campo justificativa.</div>
+      <div class="bars" id="barsJust"></div>
+    </section>
+  </div>
+
+  <footer>
+    Fonte: <span class="mono">TESTE ABONO.xlsx</span> &middot; competência = mês de fechamento (dia 21 do mês anterior ao dia 20).
+    <br><button type="button" id="adminToggle" class="adminlink">Administração</button>
+  </footer>
+</div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
